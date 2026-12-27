@@ -39,61 +39,68 @@ function validate(body, partial = false) {
   return { data, errors };
 }
 
-function createTaskModel(file = process.env.TASKS_FILE || path.join(__dirname, '../../data/tasks.json')) {
-  let pending = Promise.resolve();
-  async function read() {
-    return JSON.parse(await fs.readFile(file, 'utf8'));
-  }
-  function change(mutator) {
-    const operation = pending.then(async () => {
-      const records = await read();
-      const result = mutator(records);
-      if (result.changed) await fs.writeFile(file, JSON.stringify(records, null, 2) + '\n');
-      return result.value;
-    });
-    pending = operation.catch(() => {});
-    return operation;
-  }
-  return {
-    validate,
-    async list(status) {
-      const records = await read();
-      return status === undefined ? records : records.filter(task => task.status.toLowerCase() === String(status).toLowerCase());
-    },
-    async find(id) {
-      return (await read()).find(task => task.id === id);
-    },
-    async create(data) {
-      return change(records => {
-        const now = new Date().toISOString();
-        const task = { id: randomUUID(), ...data, createdAt: now, updatedAt: now };
-        records.push(task);
-        return { changed: true, value: task };
-      });
-    },
-    async update(id, data, partial) {
-      return change(records => {
-        const index = records.findIndex(task => task.id === id);
-        if (index < 0) return { changed: false };
-        const old = records[index];
-        const task = {
-          ...(partial ? old : { id: old.id, createdAt: old.createdAt }),
-          ...data,
-          updatedAt: new Date().toISOString(),
-        };
-        records[index] = task;
-        return { changed: true, value: task };
-      });
-    },
-    async remove(id) {
-      return change(records => {
-        const index = records.findIndex(task => task.id === id);
-        if (index < 0) return { changed: false, value: false };
-        records.splice(index, 1);
-        return { changed: true, value: true };
-      });
-    },
-  };
+const file = process.env.TASKS_FILE || path.join(__dirname, '../../data/tasks.json');
+let pending = Promise.resolve();
+
+function enqueue(operation) {
+  const result = pending.then(operation);
+  pending = result.catch(() => {});
+  return result;
 }
 
-module.exports = { ...createTaskModel(), createTaskModel };
+async function read() {
+  return JSON.parse(await fs.readFile(file, 'utf8'));
+}
+
+function change(mutator) {
+  return enqueue(async () => {
+    const records = await read();
+    const result = mutator(records);
+    if (result.changed) await fs.writeFile(file, JSON.stringify(records, null, 2) + '\n');
+    return result.value;
+  });
+}
+
+async function list(status) {
+  const records = await enqueue(read);
+  return status === undefined ? records : records.filter(task => task.status.toLowerCase() === String(status).toLowerCase());
+}
+
+async function find(id) {
+  return (await enqueue(read)).find(task => task.id === id);
+}
+
+async function create(data) {
+  return change(records => {
+    const now = new Date().toISOString();
+    const task = { id: randomUUID(), ...data, createdAt: now, updatedAt: now };
+    records.push(task);
+    return { changed: true, value: task };
+  });
+}
+
+async function update(id, data, partial) {
+  return change(records => {
+    const index = records.findIndex(task => task.id === id);
+    if (index < 0) return { changed: false };
+    const old = records[index];
+    const task = {
+      ...(partial ? old : { id: old.id, createdAt: old.createdAt }),
+      ...data,
+      updatedAt: new Date().toISOString(),
+    };
+    records[index] = task;
+    return { changed: true, value: task };
+  });
+}
+
+async function remove(id) {
+  return change(records => {
+    const index = records.findIndex(task => task.id === id);
+    if (index < 0) return { changed: false, value: false };
+    records.splice(index, 1);
+    return { changed: true, value: true };
+  });
+}
+
+module.exports = { validate, list, find, create, update, remove };

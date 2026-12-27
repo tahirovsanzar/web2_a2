@@ -74,3 +74,18 @@ test('validation and error responses', async () => {
   assert.equal(method.headers.get('allow'), 'GET, PUT, PATCH, DELETE');
   assert.equal((await request('GET', '/unknown/path')).status, 404);
 });
+
+test('concurrent reads and writes preserve valid records', async () => {
+  const results = await Promise.all(Array.from({ length: 12 }, async (_, index) => {
+    const created = await request('POST', '/api/tasks', { title: `Concurrent ${index}`, status: 'todo' });
+    assert.equal(created.status, 201);
+    const list = await request('GET', '/api/tasks');
+    const single = await request('GET', created.headers.get('location'));
+    assert.equal(list.status, 200);
+    assert.equal(single.status, 200);
+    return created.headers.get('location');
+  }));
+  assert.equal((await request('GET', '/api/tasks')).body.count, 17);
+  for (const url of results) assert.equal((await request('DELETE', url)).status, 204);
+  assert.equal((await request('GET', '/api/tasks')).body.count, 5);
+});

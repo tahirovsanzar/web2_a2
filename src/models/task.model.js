@@ -39,7 +39,7 @@ function validate(body, partial = false) {
   return { data, errors };
 }
 
-function createTaskModel(file = path.join(__dirname, '../../data/tasks.json')) {
+function createTaskModel(file = process.env.TASKS_FILE || path.join(__dirname, '../../data/tasks.json')) {
   let pending = Promise.resolve();
   async function read() {
     return JSON.parse(await fs.readFile(file, 'utf8'));

@@ -6,10 +6,12 @@ const methodNotAllowed = require('../middleware/methodNotAllowed');
 
 const router = express.Router();
 router.route('/')
+  .head(methodNotAllowed(['GET', 'POST']))
   .get(controller.list)
   .post(validate(model.validate), controller.create)
   .all(methodNotAllowed(['GET', 'POST']));
 router.route('/:id')
+  .head(methodNotAllowed(['GET', 'PUT', 'PATCH', 'DELETE']))
   .get(controller.get)
   .put(validate(model.validate), controller.replace)
   .patch(validate(model.validate, true), controller.patch)

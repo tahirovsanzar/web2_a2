@@ -12,7 +12,7 @@ app.disable('x-powered-by');
 app.use(requestId);
 app.use(logger);
 app.use(express.json());
-app.route('/').get(info).all(methodNotAllowed(['GET']));
+app.route('/').head(methodNotAllowed(['GET'])).get(info).all(methodNotAllowed(['GET']));
 app.use('/api/tasks', taskRoutes);
 app.use(notFound);
 app.use(errorHandler);

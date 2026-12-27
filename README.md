@@ -51,7 +51,7 @@ Run `npm test` for automated API checks. Import `postman/assignment2.postman_col
 
 ## AI Usage
 
-AI tools (e.g., ChatGPT / Gemini) were used as a study and development aid during this assignment:
+AI tools Gemini were used as a study and development aid during this assignment:
 - Clarifying Express 5 middleware ordering, `router.route().all()` 405 handling, and centralized error-handler edge cases.
 - Reviewing MVC layer boundaries (keeping `fs/promises` in models and avoiding `req`/`res` in models).
 - Drafting test scenarios for the Postman v2.1 collection and polishing `README.md` wording.

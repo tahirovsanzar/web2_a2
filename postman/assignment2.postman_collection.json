@@ -10,7 +10,7 @@
     },
     {
       "key": "taskId",
-      "value": "79095025-a024-450b-b057-28f222727d01"
+      "value": ""
     }
   ],
   "item": [
@@ -53,6 +53,15 @@
       },
       "event": [
         {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('taskId');"
+            ]
+          }
+        },
+        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
@@ -69,7 +78,21 @@
         "method": "GET",
         "header": [],
         "url": "{{baseUrl}}/api/tasks/{{taskId}}"
-      }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('taskId')) {",
+              "  console.warn('Run Create task first');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Replace task",
@@ -91,7 +114,21 @@
             }
           }
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('taskId')) {",
+              "  console.warn('Run Create task first');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Patch task",
@@ -113,7 +150,21 @@
             }
           }
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('taskId')) {",
+              "  console.warn('Run Create task first');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Delete task",
@@ -121,7 +172,30 @@
         "method": "DELETE",
         "header": [],
         "url": "{{baseUrl}}/api/tasks/{{taskId}}"
-      }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('taskId')) {",
+              "  console.warn('Run Create task first');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 204) pm.collectionVariables.unset('taskId');"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Filter by status",

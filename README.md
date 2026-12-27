@@ -36,15 +36,18 @@ For example, send `{"title":"Study Express","status":"todo"}` as JSON to POST /a
 
 ## Architecture
 
-The request ID and logger middleware run before Express parses the JSON body. The router selects a controller and runs validation for write requests. The controller calls the model, which validates fields and reads or writes the JSON file using asynchronous filesystem operations. The controller sends the JSON response, and unexpected errors reach the centralized error handler.
+Each request first gets an ID, is registered by the logger and has its JSON body parsed by express.json(). The router then matches the path and method. For POST, PUT and PATCH, the validation middleware applies the model's rules before the controller runs. The controller calls the model, which reads or writes the JSON file, and then sends the JSON response. Errors are passed to the centralized error handler.
 
 ## What Express replaced
 
-Assignment 1 manually created an HTTP server, matched URL paths and methods, read request streams for JSON, and wrote JSON response headers and bodies. Express now provides application and server integration, routing with parameters, JSON parsing, and response methods such as `res.status()` and `res.json()`. Express 5 also forwards rejected promises from async route handlers to error middleware.
+- Server and request handling using the built-in HTTP module.
+- Manual routing and extraction of the :id parameter.
+- Reading the request body stream and parsing JSON.
+- Writing response status and JSON with `res.status().json()`.
 
 ## Testing
 
-Run `npm test` for automated API checks. Import `postman/assignment2.postman_collection.json` into Postman and start the server. Run Create task before requests that use `taskId` to set the collection variable. The collection includes invalid JSON, validation, missing record, unsupported method and unknown path examples.
+Run `npm test` for automated API checks. Import `postman/assignment2.postman_collection.json` into Postman and start the server. Run Create task before requests that use `taskId` to set the collection variable. Mutation requests are guarded so they cannot use a sample ID by default. The collection includes invalid JSON, validation, missing record, unsupported method and unknown path examples.
 
 ## AI usage
 

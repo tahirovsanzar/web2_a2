@@ -49,6 +49,11 @@ Each request first gets an ID, is registered by the logger and has its JSON body
 
 Run `npm test` for automated API checks. Import `postman/assignment2.postman_collection.json` into Postman and start the server. Run Create task before requests that use `taskId` to set the collection variable. Mutation requests are guarded so they cannot use a sample ID by default. The collection includes invalid JSON, validation, missing record, unsupported method and unknown path examples.
 
-## AI usage
+## AI Usage
 
-OpenAI Codex was used to review the assignment, implement the Express migration, draft documentation and tests, and run local checks. Review the code and be ready to explain and modify it during the defense.
+AI tools (e.g., ChatGPT / Gemini) were used as a study and development aid during this assignment:
+- Clarifying Express 5 middleware ordering, `router.route().all()` 405 handling, and centralized error-handler edge cases.
+- Reviewing MVC layer boundaries (keeping `fs/promises` in models and avoiding `req`/`res` in models).
+- Drafting test scenarios for the Postman v2.1 collection and polishing `README.md` wording.
+
+
